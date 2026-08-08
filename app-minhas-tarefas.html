@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Minhas tarefas — Projetos</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/pm.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app" data-guard="true">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    let groupBy = 'status';
+
+    function row(card) {
+      const t = UI.t, icon = UI.icon, st = PM.get();
+      const lc = Data.getList(card.list);
+      const pct = Query.checklistPercent(card);
+      const proj = st.projects.find((p) => p.boardId === card.boardId);
+      const projHtml = proj ? `<span class="inline-flex items-center gap-1"><span class="h-2 w-2 rounded-full" style="background-color:${proj.color}"></span> ${proj.name}</span>` : '';
+      const labels = card.labelIds.slice(0, 2).map((l) => UI.labelPill(l, 'sm')).join('');
+      const checklist = card.checklist.length ? `<span class="inline-flex items-center gap-1">${icon('list-checks', { size: 12 })} ${pct}%</span>` : '';
+      const due = card.dueDate ? `<span class="hidden shrink-0 text-xs sm:block ${Query.isOverdue(card.dueDate) && card.list !== 'done' ? 'text-error-500' : 'text-muted'}">${UI.fmtDate(card.dueDate)}</span>` : '';
+      return (
+        `<a href="app-tarefa.html?id=${card.id}" class="flex items-center gap-3 border-b border-themed px-4 py-3 transition last:border-0 hover:bg-gray-50 dark:hover:bg-white/5">` +
+        `<span class="h-2.5 w-2.5 shrink-0 rounded-full" style="background-color:${lc.color}"></span>` +
+        `<div class="min-w-0 flex-1"><p class="truncate text-sm font-medium text-heading">${card.title}</p><div class="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-muted">${projHtml}${labels}${checklist}</div></div>` +
+        UI.priorityPill(card.priority, { size: 'sm' }) + due +
+        `</a>`
+      );
+    }
+
+    function section(titleKey, color, items) {
+      const t = UI.t;
+      if (!items.length) return '';
+      return (
+        `<div class="surface-card overflow-hidden rounded-2xl border"><div class="flex items-center gap-2 border-b border-themed px-4 py-3"><span class="h-2.5 w-2.5 rounded-full" style="background-color:${color}"></span><h3 class="text-sm font-semibold text-heading">${t(titleKey)}</h3><span class="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-muted dark:bg-gray-800">${items.length}</span></div><div>${items.map(row).join('')}</div></div>`
+      );
+    }
+
+    window.renderPage = function () {
+      const t = UI.t, st = PM.get();
+      const currentId = st.currentMemberId;
+      const mine = st.cards.filter((c) => c.assigneeIds.includes(currentId));
+
+      const toggle =
+        `<div class="inline-flex rounded-lg border border-themed p-0.5">` +
+        ['status', 'due'].map((g) => `<button type="button" data-group="${g}" class="rounded-md px-3 py-1.5 text-sm font-medium transition ${groupBy === g ? 'bg-brand-500 text-white' : 'text-muted hover:text-body'}">${t('myTasks.groupBy.' + g)}</button>`).join('') +
+        `</div>`;
+
+      let body;
+      if (mine.length === 0) {
+        body = UI.emptyState({ icon: 'check-circle', title: t('myTasks.empty'), description: t('myTasks.emptyDesc') });
+      } else if (groupBy === 'status') {
+        body = `<div class="space-y-5">${Data.LISTS.map((l) => section('lists.' + l.nameKey, l.color, mine.filter((c) => c.list === l.id))).join('')}</div>`;
+      } else {
+        const overdue = mine.filter((c) => c.list !== 'done' && Query.isOverdue(c.dueDate));
+        const today = new Date();
+        const soon = mine.filter((c) => {
+          if (c.list === 'done' || !c.dueDate || Query.isOverdue(c.dueDate)) return false;
+          const d = (new Date(c.dueDate).getTime() - today.getTime()) / 86400000;
+          return d <= 7;
+        });
+        const later = mine.filter((c) => c.list !== 'done' && overdue.indexOf(c) === -1 && soon.indexOf(c) === -1);
+        const done = mine.filter((c) => c.list === 'done');
+        body = `<div class="space-y-5">` +
+          section('myTasks.due.overdue', '#f04438', overdue) +
+          section('myTasks.due.soon', '#f79009', soon) +
+          section('myTasks.due.later', '#465fff', later) +
+          section('myTasks.due.done', '#12b76a', done) +
+          `</div>`;
+      }
+
+      document.getElementById('page').innerHTML =
+        UI.pageHeader({ title: t('myTasks.title'), subtitle: t('myTasks.subtitle'), action: toggle }) + body;
+
+      document.querySelectorAll('[data-group]').forEach((b) => b.addEventListener('click', () => { groupBy = b.getAttribute('data-group'); window.renderPage(); }));
+    };
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

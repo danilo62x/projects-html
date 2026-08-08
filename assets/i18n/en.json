@@ -1,0 +1,396 @@
+{
+  "brand": "Kanbana",
+  "common": {
+    "search": "Search",
+    "noResults": "No results found",
+    "previous": "Previous",
+    "next": "Next",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "close": "Close",
+    "confirm": "Confirm",
+    "add": "Add",
+    "loading": "Loading...",
+    "theme": "Theme",
+    "language": "Language",
+    "back": "Back",
+    "viewAll": "View all"
+  },
+  "nav": {
+    "features": "Features",
+    "how": "How it works",
+    "faq": "FAQ",
+    "contact": "Contact",
+    "login": "Sign in",
+    "getStarted": "Get started",
+    "dashboard": "Dashboard"
+  },
+  "landing": {
+    "hero": {
+      "badge": "New: timeline and workflow automations",
+      "title": "Organize projects and tasks with boards your team loves",
+      "subtitle": "Kanban boards, tasks, calendar and timeline in one place. Full visibility of the work so you ship faster.",
+      "ctaPrimary": "Go to dashboard",
+      "ctaSecondary": "Talk to the team",
+      "noCard": "No credit card • Set up in minutes"
+    },
+    "stats": {
+      "delivery": "Faster delivery",
+      "focus": "More team focus",
+      "teams": "Teams onboard",
+      "uptime": "Uptime"
+    },
+    "features": {
+      "title": "Everything your team needs to deliver",
+      "subtitle": "From planning to delivery, in a single flow.",
+      "items": {
+        "kanban": { "title": "Kanban boards", "desc": "Drag and drop cards across columns and reorder in seconds." },
+        "tasks": { "title": "Rich tasks", "desc": "Checklists, labels, assignees, due dates and priorities." },
+        "calendar": { "title": "Calendar", "desc": "See tasks by date in a clear monthly view." },
+        "timeline": { "title": "Timeline", "desc": "A simple gantt with each project's progress over time." },
+        "team": { "title": "Team", "desc": "Invite members, set roles and track the workload." },
+        "reports": { "title": "Metrics", "desc": "Tasks by status, weekly activity and burndown." }
+      }
+    },
+    "how": {
+      "title": "Get started in three steps",
+      "subtitle": "From sign up to your first board in minutes.",
+      "steps": {
+        "s1": { "title": "Create a project", "desc": "Give it a name, pick a color and invite the team." },
+        "s2": { "title": "Build your board", "desc": "Add tasks and drag them through your workflow." },
+        "s3": { "title": "Track and deliver", "desc": "Use the dashboard, calendar and timeline to keep pace." }
+      }
+    },
+    "faqTitle": "Frequently asked questions",
+    "faq": {
+      "q1": "Do I need a card to try it?",
+      "a1": "No. You can explore the whole product with the demo account, no card required.",
+      "q2": "Can I drag and reorder tasks?",
+      "a2": "Yes. Move cards across columns and reorder within the same column via drag and drop.",
+      "q3": "Is there a calendar and timeline?",
+      "a3": "Yes. There's a monthly calendar view and a simple gantt-style timeline."
+    },
+    "cta": {
+      "title": "Ready to organize the work?",
+      "subtitle": "Join thousands of teams that deliver more with boards and tasks.",
+      "button": "Create free account"
+    },
+    "footer": {
+      "tagline": "The all-in-one project and task platform for teams that want to ship fast.",
+      "rights": "All rights reserved.",
+      "privacy": "Privacy",
+      "docs": "Documentation",
+      "help": "Help"
+    }
+  },
+  "contact": {
+    "title": "Get in touch",
+    "subtitle": "Questions? Our team replies within 24h.",
+    "form": {
+      "name": "Name",
+      "email": "Email",
+      "subject": "Subject",
+      "message": "Message",
+      "send": "Send message",
+      "sending": "Sending...",
+      "success": "Message sent! We'll get back to you soon.",
+      "errors": {
+        "name": "Enter your name",
+        "email": "Invalid email",
+        "subject": "Enter a subject",
+        "message": "Message too short"
+      }
+    },
+    "info": {
+      "email": "Email",
+      "phone": "Phone",
+      "address": "Address",
+      "addressValue": "Paulista Ave, 1000 — São Paulo, BR"
+    }
+  },
+  "auth": {
+    "loginTitle": "Welcome back",
+    "loginSubtitle": "Sign in to access your projects.",
+    "registerTitle": "Create your account",
+    "registerSubtitle": "Start organizing your projects in seconds.",
+    "forgotTitle": "Reset password",
+    "forgotSubtitle": "We'll send a reset link to your email.",
+    "name": "Full name",
+    "email": "Email",
+    "password": "Password",
+    "remember": "Remember me",
+    "forgot": "Forgot password?",
+    "loginCta": "Sign in",
+    "registerCta": "Create account",
+    "forgotCta": "Send link",
+    "loggingIn": "Signing in...",
+    "registering": "Creating...",
+    "sending": "Sending...",
+    "loginSuccess": "Signed in successfully!",
+    "registerSuccess": "Account created! Welcome to Kanbana.",
+    "forgotSuccess": "Link sent! Check your email.",
+    "loginError": "Invalid credentials. Please try again.",
+    "noAccount": "No account?",
+    "hasAccount": "Already have an account?",
+    "backToLogin": "Back to sign in",
+    "demoTitle": "Demo account",
+    "demoHint": "Any email/password works.",
+    "agree": "I agree to the Terms and Privacy Policy",
+    "errors": {
+      "agree": "You must accept the terms"
+    }
+  },
+  "appNav": {
+    "main": "Main",
+    "planning": "Planning",
+    "workspace": "Workspace",
+    "dashboard": "Dashboard",
+    "projects": "Projects",
+    "myTasks": "My tasks",
+    "calendar": "Calendar",
+    "timeline": "Timeline",
+    "team": "Team",
+    "settings": "Settings",
+    "logout": "Log out",
+    "searchPlaceholder": "Search tasks, projects...",
+    "collapse": "Collapse",
+    "notifications": "Notifications",
+    "proTitle": "Projects",
+    "proDesc": "See all boards",
+    "viewProjects": "View projects"
+  },
+  "notifications": {
+    "assigned": "You were assigned to: {{name}}",
+    "comment": "New comment on: {{name}}",
+    "due": "Task due soon: {{name}}"
+  },
+  "lists": {
+    "backlog": "Backlog",
+    "todo": "To do",
+    "doing": "In progress",
+    "review": "Review",
+    "done": "Done"
+  },
+  "priorities": {
+    "low": "Low",
+    "medium": "Medium",
+    "high": "High",
+    "urgent": "Urgent"
+  },
+  "labels": {
+    "bug": "Bug",
+    "feature": "Feature",
+    "design": "Design",
+    "docs": "Docs",
+    "research": "Research",
+    "improvement": "Improvement"
+  },
+  "roles": {
+    "admin": "Admin",
+    "manager": "Manager",
+    "member": "Member",
+    "viewer": "Viewer"
+  },
+  "activity": {
+    "created": "{{name}} created {{card}}",
+    "moved": "{{name}} moved {{card}} to {{list}}",
+    "commented": "{{name}} commented on {{card}}",
+    "completed": "{{name}} completed {{card}}",
+    "assigned": "{{name}} was assigned to {{card}}",
+    "due": "{{card}} is due soon"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "welcome": "Welcome back, {{name}}",
+    "kpis": {
+      "openTasks": "Open tasks",
+      "completed": "Completed this week",
+      "overdue": "Overdue",
+      "projects": "Active projects"
+    },
+    "statusTitle": "Tasks by status",
+    "weekTitle": "Weekly activity",
+    "weekLegend": { "created": "Created", "completed": "Completed" },
+    "burndownTitle": "Sprint burndown",
+    "burndownLegend": { "ideal": "Ideal", "actual": "Actual" },
+    "myToday": "My tasks today",
+    "noTasks": "No tasks for today 🎉",
+    "featuredProjects": "Featured projects",
+    "recentActivity": "Recent activity"
+  },
+  "projects": {
+    "title": "Projects",
+    "subtitle": "All your projects and boards.",
+    "new": "New project",
+    "newTitle": "New project",
+    "create": "Create project",
+    "created": "Project created successfully",
+    "progress": "Progress",
+    "tasksCount": "{{count}} tasks",
+    "namePlaceholder": "e.g. Web Platform",
+    "descPlaceholder": "Describe the project's goal...",
+    "fields": {
+      "name": "Project name",
+      "key": "Key",
+      "description": "Description"
+    },
+    "statuses": {
+      "active": "Active",
+      "planning": "Planning",
+      "paused": "Paused",
+      "completed": "Completed"
+    },
+    "errors": {
+      "name": "Enter the project name",
+      "key": "Key up to 5 characters"
+    }
+  },
+  "board": {
+    "title": "Board",
+    "notFound": "Project not found",
+    "backToProjects": "Back to projects",
+    "filter": "Filter:",
+    "allAssignees": "All assignees",
+    "allLabels": "All labels",
+    "clearFilters": "Clear",
+    "addCard": "Add card",
+    "addColumn": "Add column",
+    "fixedListsHint": "Columns are fixed in this template.",
+    "cardTitlePlaceholder": "Card title...",
+    "cardAdded": "Card added",
+    "dropHere": "Drop here",
+    "dragHint": "Drag the card to move or reorder",
+    "moved": "Card moved to {{list}}"
+  },
+  "task": {
+    "title": "Task",
+    "notFound": "Task not found",
+    "openBoard": "Open board",
+    "description": "Description",
+    "descriptionPlaceholder": "Add more details about this task...",
+    "checklist": "Checklist",
+    "checklistDone": "done",
+    "checklistPlaceholder": "New item...",
+    "attachments": "Attachments",
+    "comments": "Comments",
+    "noComments": "No comments yet. Be the first.",
+    "commentPlaceholder": "Write a comment...",
+    "send": "Send",
+    "status": "Status",
+    "priority": "Priority",
+    "dueDate": "Due date",
+    "assignees": "Assignees",
+    "toggleAssignee": "Add/remove assignee",
+    "labels": "Labels",
+    "inList": "In this column: {{list}}",
+    "delete": "Delete task"
+  },
+  "myTasks": {
+    "title": "My tasks",
+    "subtitle": "Everything assigned to you.",
+    "empty": "No tasks assigned",
+    "emptyDesc": "Tasks assigned to you will show up here.",
+    "groupBy": {
+      "status": "By status",
+      "due": "By due date"
+    },
+    "due": {
+      "overdue": "Overdue",
+      "soon": "Next 7 days",
+      "later": "Later",
+      "done": "Done"
+    }
+  },
+  "calendar": {
+    "title": "Calendar",
+    "subtitle": "Tasks by due date.",
+    "today": "Today"
+  },
+  "timeline": {
+    "title": "Timeline",
+    "subtitle": "Project schedule over time."
+  },
+  "team": {
+    "title": "Team",
+    "subtitle": "Manage members and roles.",
+    "invite": "Invite member",
+    "inviteTitle": "Invite member",
+    "invited": "Invite sent",
+    "sendInvite": "Send invite",
+    "projectsCount": "{{count}} projects",
+    "columns": {
+      "name": "Member",
+      "role": "Role",
+      "projects": "Projects"
+    },
+    "fields": {
+      "name": "Name",
+      "email": "Email",
+      "role": "Role",
+      "project": "Project"
+    },
+    "errors": {
+      "name": "Enter the name",
+      "email": "Invalid email"
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Manage your account, notifications and labels.",
+    "tabs": {
+      "profile": "Profile",
+      "account": "Account",
+      "notifications": "Notifications",
+      "labels": "Labels"
+    },
+    "profile": {
+      "name": "Name",
+      "email": "Email",
+      "role": "Role",
+      "company": "Company",
+      "changePhoto": "Change photo",
+      "save": "Save changes",
+      "saved": "Profile updated"
+    },
+    "account": {
+      "current": "Current password",
+      "new": "New password",
+      "confirm": "Confirm new password",
+      "update": "Update password",
+      "updated": "Password updated",
+      "dangerTitle": "Danger zone",
+      "dangerDesc": "Deleting your account is permanent and cannot be undone.",
+      "deleteAccount": "Delete account"
+    },
+    "notifications": {
+      "email": "Email notifications",
+      "emailDesc": "Get summaries and alerts in your inbox.",
+      "push": "Push notifications",
+      "pushDesc": "Real-time alerts in the browser.",
+      "mentions": "Mentions & comments",
+      "mentionsDesc": "Alerts when you're mentioned or someone comments on your tasks.",
+      "dueSoon": "Upcoming due dates",
+      "dueSoonDesc": "Reminders for tasks due soon.",
+      "saved": "Preferences saved"
+    },
+    "labels": {
+      "desc": "Labels used to classify cards.",
+      "add": "New label"
+    }
+  },
+  "notFound": {
+    "title": "Page not found",
+    "desc": "The page you're looking for doesn't exist or was moved.",
+    "home": "Back home",
+    "dashboard": "Go to dashboard"
+  },
+  "cookie": {
+    "title": "We use cookies",
+    "desc": "We use cookies to improve your experience and analyze traffic.",
+    "policy": "Privacy Policy",
+    "accept": "Accept",
+    "decline": "Decline"
+  }
+}

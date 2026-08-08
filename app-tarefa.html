@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Tarefa — Projetos</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/pm.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app" data-guard="true">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    const cardId = Number(new URLSearchParams(window.location.search).get('id'));
+    const ATTACH_ICON = { image: 'image', pdf: 'file-text', doc: 'file-text', sheet: 'file-text', link: 'link' };
+    const selCls = 'focus-ring w-full rounded-lg border border-themed bg-transparent px-3 py-2 text-sm text-body';
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon, st = PM.get();
+      const card = st.cards.find((c) => c.id === cardId) || null;
+
+      if (!card) {
+        document.getElementById('page').innerHTML = UI.emptyState({
+          icon: 'file-text',
+          title: t('task.notFound'),
+          action: `<a href="app-projetos.html" class="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600">${t('board.backToProjects')}</a>`,
+        });
+        return;
+      }
+
+      const project = st.projects.find((p) => p.boardId === card.boardId);
+      const assignees = Query.membersByIds(st.members, card.assigneeIds);
+
+      const crumbs = [{ label: t('appNav.projects'), href: 'app-projetos.html' }];
+      if (project) crumbs.push({ label: project.name, href: 'app-quadro.html?id=' + project.id });
+      crumbs.push({ label: card.title });
+      const action = project
+        ? `<a href="app-quadro.html?id=${project.id}" class="flex h-10 items-center gap-2 rounded-lg border border-themed px-4 text-sm font-medium text-body hover:bg-gray-50 dark:hover:bg-gray-800">${icon('columns', { size: 16 })} ${t('task.openBoard')}</a>`
+        : '';
+
+      const labels = card.labelIds.length
+        ? `<div class="flex flex-wrap gap-1.5">${card.labelIds.map((lid) => UI.labelPill(lid)).join('')}</div>`
+        : '';
+
+      const attachments = card.attachments.length
+        ? `<div><h4 class="mb-2 flex items-center gap-2 text-sm font-semibold text-heading">${icon('paperclip', { size: 16 })} ${t('task.attachments')}</h4><ul class="space-y-2">${card.attachments.map((a) =>
+            `<li class="flex items-center gap-3 rounded-lg border border-themed p-2.5"><span class="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-50 text-brand-500 dark:bg-brand-500/15">${icon(ATTACH_ICON[a.kind] || 'file-text', { size: 16 })}</span><div class="flex-1"><p class="text-sm font-medium text-heading">${a.name}</p><p class="text-xs text-muted">${a.size}</p></div>${icon('download', { size: 16, className: 'text-muted' })}</li>`
+          ).join('')}</ul></div>`
+        : '';
+
+      const statusOpts = Data.LISTS.map((l) => `<option value="${l.id}" ${l.id === card.list ? 'selected' : ''}>${t('lists.' + l.nameKey)}</option>`).join('');
+      const prioOpts = Data.PRIORITIES.map((p) => `<option value="${p.id}" ${p.id === card.priority ? 'selected' : ''}>${t('priorities.' + p.nameKey)}</option>`).join('');
+      const assigneeChips = assignees.map((m) => `<span class="inline-flex items-center gap-1.5 rounded-full bg-gray-100 py-0.5 pl-0.5 pr-2 dark:bg-gray-800">${UI.avatar({ src: m.avatar, name: m.name, size: 'xs' })}<span class="text-xs text-body">${m.name.split(' ')[0]}</span></span>`).join('');
+      const assigneeOpts = st.members.map((m) => `<option value="${m.id}">${card.assigneeIds.includes(m.id) ? '✓ ' : ''}${m.name}</option>`).join('');
+      const labelBtns = Data.LABELS.map((l) => {
+        const active = card.labelIds.includes(l.id);
+        return `<button type="button" data-toggle-label="${l.id}" class="rounded-full px-2.5 py-1 text-xs font-medium transition ${active ? '' : 'opacity-50 hover:opacity-100'}" style="background-color:${l.color}1f;color:${l.color}">${t('labels.' + l.nameKey)}</button>`;
+      }).join('');
+
+      document.getElementById('page').innerHTML =
+        UI.pageHeader({ title: card.title, crumbs: crumbs, action: action }) +
+        `<div class="grid gap-6 lg:grid-cols-[1.7fr_1fr]">` +
+        `<div class="surface-card space-y-6 rounded-2xl border p-6">` +
+        labels +
+        `<div><h4 class="mb-2 flex items-center gap-2 text-sm font-semibold text-heading">${icon('file-text', { size: 16 })} ${t('task.description')}</h4><textarea data-desc rows="4" placeholder="${t('task.descriptionPlaceholder')}" class="focus-ring w-full resize-none rounded-lg border border-themed bg-transparent p-3 text-sm text-body placeholder:text-muted">${card.description}</textarea></div>` +
+        `<div><h4 class="mb-2 flex items-center gap-2 text-sm font-semibold text-heading">${icon('list-checks', { size: 16 })} ${t('task.checklist')}</h4>${UI.checklist(card)}</div>` +
+        attachments +
+        `<div><h4 class="mb-3 flex items-center gap-2 text-sm font-semibold text-heading">${icon('message-square', { size: 16 })} ${t('task.comments')}</h4>${UI.commentList(card)}</div>` +
+        `</div>` +
+        `<div class="surface-card h-fit space-y-5 rounded-2xl border p-6">` +
+        `<div><p class="mb-1.5 text-xs font-medium uppercase tracking-wide text-muted">${t('task.status')}</p><select data-status class="${selCls}">${statusOpts}</select></div>` +
+        `<div><p class="mb-1.5 text-xs font-medium uppercase tracking-wide text-muted">${t('task.priority')}</p><select data-priority class="${selCls}">${prioOpts}</select></div>` +
+        `<div><p class="mb-1.5 text-xs font-medium uppercase tracking-wide text-muted">${t('task.dueDate')}</p><input type="date" data-due value="${card.dueDate || ''}" class="${selCls}"/>${card.dueDate ? `<p class="mt-1 text-xs text-muted">${UI.fmtDate(card.dueDate)}</p>` : ''}</div>` +
+        `<div><p class="mb-2 text-xs font-medium uppercase tracking-wide text-muted">${t('task.assignees')}</p><div class="mb-2 flex flex-wrap gap-1.5">${assigneeChips}</div><select data-assignee class="${selCls}"><option value="">${t('task.toggleAssignee')}</option>${assigneeOpts}</select></div>` +
+        `<div><p class="mb-2 text-xs font-medium uppercase tracking-wide text-muted">${t('task.labels')}</p><div class="flex flex-wrap gap-1.5">${labelBtns}</div></div>` +
+        `<div class="border-t border-themed pt-4 text-xs text-muted">${t('task.inList', { list: t('lists.' + Data.getList(card.list).nameKey) })}</div>` +
+        `<button type="button" data-delete class="flex w-full items-center justify-center gap-2 rounded-lg border border-error-200 py-2 text-sm font-medium text-error-600 transition hover:bg-error-50 dark:border-error-500/30 dark:hover:bg-error-500/10">${icon('trash', { size: 15 })} ${t('task.delete')}</button>` +
+        `</div></div>`;
+
+      wireUp(card, project);
+    };
+
+    function wireUp(card, project) {
+      const t = UI.t, page = document.getElementById('page');
+
+      page.querySelector('[data-desc]').addEventListener('blur', (e) => PM.updateCard(card.id, { description: e.target.value }));
+      page.querySelector('[data-status]').addEventListener('change', (e) => { PM.moveCard(card.id, e.target.value); window.renderPage(); });
+      page.querySelector('[data-priority]').addEventListener('change', (e) => { PM.updateCard(card.id, { priority: e.target.value }); window.renderPage(); });
+      page.querySelector('[data-due]').addEventListener('change', (e) => { PM.updateCard(card.id, { dueDate: e.target.value || null }); window.renderPage(); });
+      page.querySelector('[data-assignee]').addEventListener('change', (e) => {
+        const id = Number(e.target.value);
+        if (!id) return;
+        const has = card.assigneeIds.includes(id);
+        PM.updateCard(card.id, { assigneeIds: has ? card.assigneeIds.filter((a) => a !== id) : [...card.assigneeIds, id] });
+        window.renderPage();
+      });
+      page.querySelectorAll('[data-toggle-label]').forEach((btn) => btn.addEventListener('click', () => {
+        const lid = btn.getAttribute('data-toggle-label');
+        const has = card.labelIds.includes(lid);
+        PM.updateCard(card.id, { labelIds: has ? card.labelIds.filter((l) => l !== lid) : [...card.labelIds, lid] });
+        window.renderPage();
+      }));
+      page.querySelector('[data-delete]').addEventListener('click', () => {
+        PM.removeCard(card.id);
+        window.location.href = project ? 'app-quadro.html?id=' + project.id : 'app-projetos.html';
+      });
+
+      // Checklist
+      const cl = page.querySelector('[data-checklist]');
+      cl.querySelectorAll('[data-check-toggle]').forEach((b) => b.addEventListener('click', () => { PM.toggleChecklistItem(card.id, Number(b.getAttribute('data-check-toggle'))); window.renderPage(); }));
+      cl.querySelectorAll('[data-check-remove]').forEach((b) => b.addEventListener('click', () => { PM.removeChecklistItem(card.id, Number(b.getAttribute('data-check-remove'))); window.renderPage(); }));
+      cl.querySelector('[data-check-form]').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = cl.querySelector('[data-check-input]');
+        if (input.value.trim()) { PM.addChecklistItem(card.id, input.value.trim()); window.renderPage(); }
+      });
+
+      // Comments
+      const cm = page.querySelector('[data-comments]');
+      cm.querySelector('[data-comment-form]').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = cm.querySelector('[data-comment-input]');
+        if (input.value.trim()) { PM.addComment(card.id, input.value.trim()); window.renderPage(); }
+      });
+    }
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

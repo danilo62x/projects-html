@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Painel — Projetos</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/pm.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app" data-guard="true">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    const ACTIVITY_ICON = { created: 'plus', moved: 'arrow-right', commented: 'message-square', completed: 'check-circle', assigned: 'user', due: 'clock' };
+    let charts = [];
+
+    function destroyCharts() { charts.forEach((c) => { try { c.destroy(); } catch (_) {} }); charts = []; }
+
+    window.onThemeChange = function () { window.renderPage(); };
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon, st = PM.get();
+      const user = Auth.getUser();
+      const m = Query.computeMetrics(st.cards, st.projects);
+      const byList = Query.tasksByList(st.cards);
+      const currentId = st.currentMemberId;
+      const myToday = st.cards
+        .filter((c) => c.assigneeIds.includes(currentId) && c.list !== 'done' && (Query.isToday(c.dueDate) || Query.isOverdue(c.dueDate)))
+        .slice(0, 5);
+      const recentActivity = st.activity.slice(0, 6);
+      const featured = st.projects.filter((p) => p.status === 'active' || p.status === 'planning').slice(0, 3);
+
+      const kpis =
+        UI.kpiCard({ title: t('dashboard.kpis.openTasks'), value: m.openTasks, icon: 'check-circle', accent: 'brand', trend: 'up', trendValue: '8%' }) +
+        UI.kpiCard({ title: t('dashboard.kpis.completed'), value: m.completedThisWeek, icon: 'check', accent: 'success', trend: 'up', trendValue: '14%' }) +
+        UI.kpiCard({ title: t('dashboard.kpis.overdue'), value: m.overdue, icon: 'clock', accent: 'error' }) +
+        UI.kpiCard({ title: t('dashboard.kpis.projects'), value: m.activeProjects, icon: 'folder', accent: 'info' });
+
+      const myTodayHtml = myToday.length === 0
+        ? `<p class="mt-6 text-center text-sm text-muted">${t('dashboard.noTasks')}</p>`
+        : `<ul class="mt-4 divide-y divide-themed">${myToday.map((c) => {
+            const lc = Data.getList(c.list);
+            const due = c.dueDate ? `<span class="text-xs ${Query.isOverdue(c.dueDate) ? 'text-error-500' : 'text-muted'}">${UI.fmtDate(c.dueDate)}</span>` : '';
+            return `<li><a href="app-tarefa.html?id=${c.id}" class="flex items-center gap-3 py-3"><span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full" style="background-color:${lc.color}1f;color:${lc.color}">${icon('check-circle', { size: 15 })}</span><p class="flex-1 truncate text-sm text-body">${c.title}</p>${UI.priorityPill(c.priority, { size: 'sm', iconOnly: true })}${due}</a></li>`;
+          }).join('')}</ul>`;
+
+      const featuredHtml = featured.map((p) => {
+        const progress = Query.projectProgress(st.cards, p);
+        return `<a href="app-quadro.html?id=${p.id}" class="block rounded-xl border border-themed p-4 transition hover:shadow-theme-md"><div class="flex items-center justify-between"><div class="flex items-center gap-2.5"><span class="flex h-8 w-8 items-center justify-center rounded-lg text-xs font-bold text-white" style="background-color:${p.color}">${p.key}</span><span class="text-sm font-semibold text-heading">${p.name}</span></div><span class="text-xs font-medium text-muted">${progress}%</span></div><div class="mt-3">${UI.progressBar(progress, { size: 'sm', color: p.color })}</div></a>`;
+      }).join('');
+
+      const activityHtml = recentActivity.map((a) => {
+        const member = st.members.find((mm) => mm.id === a.memberId);
+        const name = member ? member.name : '';
+        const text = (a.kind === 'moved' || a.kind === 'completed')
+          ? t('activity.' + a.kind, { name, card: a.cardTitle, list: a.meta ? t('lists.' + Data.getList(a.meta).nameKey) : '' })
+          : t('activity.' + a.kind, { name, card: a.cardTitle });
+        return `<li class="flex gap-3"><span class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-500 dark:bg-brand-500/15">${icon(ACTIVITY_ICON[a.kind] || 'activity', { size: 13 })}</span><div class="flex-1"><p class="text-sm text-body">${text}</p><p class="text-xs text-muted">${UI.fromNow(a.createdAt)}</p></div>${UI.avatar({ src: member && member.avatar, name, size: 'xs' })}</li>`;
+      }).join('');
+
+      document.getElementById('page').innerHTML =
+        UI.pageHeader({ title: t('dashboard.title'), subtitle: t('dashboard.welcome', { name: (user && user.name) || '' }) }) +
+        `<div class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">${kpis}</div>` +
+        `<div class="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-3">` +
+        `<div class="surface-card rounded-2xl border p-5"><h3 class="text-base font-semibold text-heading">${t('dashboard.statusTitle')}</h3><div class="mt-4" id="chart-status"></div></div>` +
+        `<div class="surface-card rounded-2xl border p-5 xl:col-span-2"><h3 class="text-base font-semibold text-heading">${t('dashboard.weekTitle')}</h3><div class="mt-4" id="chart-week"></div></div>` +
+        `</div>` +
+        `<div class="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-3">` +
+        `<div class="surface-card rounded-2xl border p-5 xl:col-span-2"><h3 class="text-base font-semibold text-heading">${t('dashboard.burndownTitle')}</h3><div class="mt-4" id="chart-burndown"></div></div>` +
+        `<div class="surface-card rounded-2xl border p-5"><div class="flex items-center justify-between"><h3 class="text-base font-semibold text-heading">${t('dashboard.myToday')}</h3><a href="app-minhas-tarefas.html" class="text-sm font-medium text-brand-600 hover:text-brand-700">${t('common.viewAll')}</a></div>${myTodayHtml}</div>` +
+        `</div>` +
+        `<div class="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-3">` +
+        `<div class="surface-card rounded-2xl border p-5 xl:col-span-2"><div class="flex items-center justify-between"><h3 class="text-base font-semibold text-heading">${t('dashboard.featuredProjects')}</h3><a href="app-projetos.html" class="text-sm font-medium text-brand-600 hover:text-brand-700">${t('common.viewAll')}</a></div><div class="mt-4 space-y-4">${featuredHtml}</div></div>` +
+        `<div class="surface-card rounded-2xl border p-5"><h3 class="text-base font-semibold text-heading">${t('dashboard.recentActivity')}</h3><ul class="mt-4 space-y-4">${activityHtml}</ul></div>` +
+        `</div>`;
+
+      destroyCharts();
+      if (typeof ApexCharts === 'undefined') return;
+      const dark = UIState.get().darkMode;
+      const labelColor = dark ? '#98a2b3' : '#667085';
+      const gridColor = dark ? '#1f2937' : '#e4e7ec';
+
+      const status = new ApexCharts(document.getElementById('chart-status'), {
+        chart: { type: 'donut', height: 300, fontFamily: 'Outfit, sans-serif' },
+        series: byList.map((b) => b.count),
+        labels: byList.map((b) => t('lists.' + b.list.nameKey)),
+        colors: byList.map((b) => b.list.color),
+        legend: { position: 'bottom', labels: { colors: labelColor } },
+        plotOptions: { pie: { donut: { size: '68%' } } },
+        dataLabels: { enabled: false },
+        stroke: { width: 0 },
+      });
+      status.render(); charts.push(status);
+
+      const week = new ApexCharts(document.getElementById('chart-week'), {
+        chart: { type: 'bar', height: 300, stacked: false, fontFamily: 'Outfit, sans-serif', toolbar: { show: false } },
+        series: [
+          { name: t('dashboard.weekLegend.created'), data: Data.WEEK_ACTIVITY.created },
+          { name: t('dashboard.weekLegend.completed'), data: Data.WEEK_ACTIVITY.completed },
+        ],
+        plotOptions: { bar: { columnWidth: '45%', borderRadius: 3 } },
+        xaxis: { categories: Data.WEEK_ACTIVITY.categories, labels: { style: { colors: labelColor } } },
+        yaxis: { labels: { style: { colors: labelColor } } },
+        legend: { show: true, position: 'top', labels: { colors: labelColor } },
+        grid: { borderColor: gridColor },
+        dataLabels: { enabled: false },
+        colors: ['#465fff', '#12b76a'],
+      });
+      week.render(); charts.push(week);
+
+      const burndown = new ApexCharts(document.getElementById('chart-burndown'), {
+        chart: { type: 'line', height: 280, fontFamily: 'Outfit, sans-serif', toolbar: { show: false } },
+        series: [
+          { name: t('dashboard.burndownLegend.ideal'), data: Data.BURNDOWN.ideal },
+          { name: t('dashboard.burndownLegend.actual'), data: Data.BURNDOWN.actual },
+        ],
+        xaxis: { categories: Data.BURNDOWN.categories, labels: { style: { colors: labelColor } } },
+        yaxis: { labels: { style: { colors: labelColor } } },
+        stroke: { curve: 'smooth', width: [2, 3], dashArray: [5, 0] },
+        legend: { show: true, position: 'top', labels: { colors: labelColor } },
+        grid: { borderColor: gridColor },
+        colors: ['#98a2b3', '#465fff'],
+      });
+      burndown.render(); charts.push(burndown);
+    };
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

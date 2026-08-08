@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Calendário — Projetos</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/pm.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app" data-guard="true">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    let cursor = (function () { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); })();
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon;
+      const monthLabel = new Intl.DateTimeFormat(Data.intlLocale(UI.lang()), { month: 'long', year: 'numeric' }).format(cursor);
+      const action =
+        `<div class="flex items-center gap-2">` +
+        `<button type="button" data-prev class="flex h-9 w-9 items-center justify-center rounded-lg border border-themed text-muted hover:bg-gray-50 dark:hover:bg-gray-800">${icon('chevron-right', { size: 16, className: 'rotate-180' })}</button>` +
+        `<span class="min-w-[150px] text-center text-sm font-semibold capitalize text-heading">${monthLabel}</span>` +
+        `<button type="button" data-next class="flex h-9 w-9 items-center justify-center rounded-lg border border-themed text-muted hover:bg-gray-50 dark:hover:bg-gray-800">${icon('chevron-right', { size: 16 })}</button>` +
+        `<button type="button" data-today class="ml-1 rounded-lg border border-themed px-3 py-1.5 text-sm font-medium text-body hover:bg-gray-50 dark:hover:bg-gray-800">${t('calendar.today')}</button>` +
+        `</div>`;
+
+      document.getElementById('page').innerHTML =
+        UI.pageHeader({ title: t('calendar.title'), subtitle: t('calendar.subtitle'), action: action }) +
+        UI.calendarGrid(cursor);
+
+      document.querySelector('[data-prev]').addEventListener('click', () => { cursor = new Date(cursor.getFullYear(), cursor.getMonth() - 1, 1); window.renderPage(); });
+      document.querySelector('[data-next]').addEventListener('click', () => { cursor = new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1); window.renderPage(); });
+      document.querySelector('[data-today]').addEventListener('click', () => { const d = new Date(); cursor = new Date(d.getFullYear(), d.getMonth(), 1); window.renderPage(); });
+    };
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

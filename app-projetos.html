@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Projetos — Projetos</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/pm.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app" data-guard="true">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    const STATUS_COLOR = { active: 'success', planning: 'brand', paused: 'warning', completed: 'gray' };
+    const field = 'h-11 w-full rounded-lg border border-themed bg-transparent px-3 text-sm text-body outline-none focus:border-brand-300 focus-ring';
+
+    function projectModalBody() {
+      const t = UI.t;
+      const lbl = (txt) => `<label class="mb-1.5 block text-sm font-medium text-heading">${txt}</label>`;
+      return (
+        `<form data-project-form class="space-y-4">` +
+        `<div class="grid grid-cols-[1fr_120px] gap-4"><div>${lbl(t('projects.fields.name'))}<input name="name" class="${field}" placeholder="${t('projects.namePlaceholder')}"/><p data-err="name" class="mt-1 hidden text-xs text-error-600"></p></div><div>${lbl(t('projects.fields.key'))}<input name="key" maxlength="5" class="${field}" placeholder="WEB"/><p data-err="key" class="mt-1 hidden text-xs text-error-600"></p></div></div>` +
+        `<div>${lbl(t('projects.fields.description'))}<textarea name="description" rows="3" class="${field} h-auto py-2.5 resize-none" placeholder="${t('projects.descPlaceholder')}"></textarea></div>` +
+        `<div class="flex justify-end gap-2 pt-2"><button type="button" data-modal-close class="rounded-lg border border-themed px-4 py-2 text-sm font-medium text-body hover:bg-gray-50 dark:hover:bg-gray-800">${t('common.cancel')}</button><button type="submit" class="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600">${t('projects.create')}</button></div>` +
+        `</form>`
+      );
+    }
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon, st = PM.get();
+      const action = `<button type="button" data-action="new-project" class="flex h-10 items-center gap-2 rounded-lg bg-brand-500 px-4 text-sm font-medium text-white transition hover:bg-brand-600">${icon('plus', { size: 16 })} ${t('projects.new')}</button>`;
+
+      const cards = st.projects.map((p) => {
+        const progress = Query.projectProgress(st.cards, p);
+        const count = Query.projectCardCount(st.cards, p);
+        const projMembers = Query.membersByIds(st.members, p.memberIds);
+        return (
+          `<a href="app-quadro.html?id=${p.id}" class="surface-card group flex flex-col rounded-2xl border p-5 transition hover:shadow-theme-md">` +
+          `<div class="flex items-start justify-between"><div class="flex items-center gap-3"><span class="flex h-11 w-11 items-center justify-center rounded-xl text-sm font-bold text-white" style="background-color:${p.color}">${p.key}</span><div><h3 class="text-base font-semibold text-heading group-hover:text-brand-600">${p.name}</h3><p class="text-xs text-muted">${t('projects.tasksCount', { count })}</p></div></div>${UI.badge(t('projects.statuses.' + p.status), STATUS_COLOR[p.status])}</div>` +
+          `<p class="mt-4 line-clamp-2 flex-1 text-sm text-muted">${p.description}</p>` +
+          `<div class="mt-4"><div class="mb-1.5 flex items-center justify-between text-xs"><span class="font-medium text-muted">${t('projects.progress')}</span><span class="font-semibold text-heading">${progress}%</span></div>${UI.progressBar(progress, { size: 'sm', color: p.color })}</div>` +
+          `<div class="mt-4 flex items-center justify-between border-t border-themed pt-4">${UI.avatarGroup(projMembers, { size: 'xs', max: 4 })}<span class="flex items-center gap-1 text-xs text-muted">${icon('calendar', { size: 13 })}${UI.fmtDate(p.dueDate)}</span></div>` +
+          `</a>`
+        );
+      }).join('');
+
+      document.getElementById('page').innerHTML =
+        UI.pageHeader({ title: t('projects.title'), subtitle: t('projects.subtitle'), action: action }) +
+        `<div class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">${cards}</div>` +
+        UI.modal('project-modal', { title: t('projects.newTitle'), body: projectModalBody(), size: 'md' });
+
+      const form = document.querySelector('[data-project-form]');
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        form.querySelectorAll('[data-err]').forEach((p) => p.classList.add('hidden'));
+        let ok = true;
+        const setErr = (n, msg) => { const p = form.querySelector('[data-err="' + n + '"]'); p.textContent = msg; p.classList.remove('hidden'); ok = false; };
+        if (!form.name.value.trim()) setErr('name', t('projects.errors.name'));
+        if (!form.key.value.trim() || form.key.value.length > 5) setErr('key', t('projects.errors.key'));
+        if (!ok) return;
+        const color = Data.PROJECT_COLORS[Math.floor(Math.random() * Data.PROJECT_COLORS.length)];
+        const project = PM.addProject({
+          name: form.name.value.trim(),
+          key: form.key.value.toUpperCase(),
+          description: form.description.value.trim(),
+          color,
+          memberIds: [1],
+          dueDate: new Date(Date.now() + 60 * 86400000).toISOString().slice(0, 10),
+          status: 'planning',
+        });
+        UI.notify(t('projects.created'), 'success');
+        UI.closeModal('project-modal');
+        window.location.href = 'app-quadro.html?id=' + project.id;
+      });
+    };
+
+    document.addEventListener('click', function (e) {
+      if (e.target.closest('[data-action="new-project"]')) UI.openModal('project-modal');
+    });
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

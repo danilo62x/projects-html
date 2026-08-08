@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Contato — Projetos</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="public">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    const field = 'h-11 w-full rounded-lg border border-themed bg-transparent px-3 text-sm text-body outline-none focus:border-brand-300 focus-ring';
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon;
+      const info = [
+        { icon: 'mail', label: t('contact.info.email'), value: 'contato@projetos.com' },
+        { icon: 'phone', label: t('contact.info.phone'), value: '+55 11 4000-1234' },
+        { icon: 'map-pin', label: t('contact.info.address'), value: t('contact.info.addressValue') },
+      ];
+      const infoCards = info.map((i) =>
+        `<div class="surface-card flex items-start gap-4 rounded-2xl border p-5"><span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-500 dark:bg-brand-500/15">${icon(i.icon, { size: 20 })}</span><div><p class="text-sm font-medium text-heading">${i.label}</p><p class="mt-0.5 text-sm text-muted">${i.value}</p></div></div>`
+      ).join('');
+      const lbl = (txt) => `<label class="mb-2 block text-sm font-medium text-heading">${txt}</label>`;
+
+      document.getElementById('page').innerHTML =
+        `<div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8"><div class="mx-auto max-w-2xl text-center"><h1 class="text-3xl font-bold text-heading sm:text-4xl">${t('contact.title')}</h1><p class="mt-3 text-muted">${t('contact.subtitle')}</p></div>` +
+        `<div class="mt-12 grid gap-8 lg:grid-cols-[1fr_1.4fr]"><div class="space-y-4">${infoCards}</div>` +
+        `<div class="surface-card rounded-2xl border p-6 md:p-8"><form data-contact-form class="space-y-5">` +
+        `<div class="grid gap-5 sm:grid-cols-2"><div>${lbl(t('contact.form.name'))}<input name="name" class="${field}" placeholder="Maria Silva"/><p data-err="name" class="mt-1 hidden text-xs text-error-600"></p></div><div>${lbl(t('contact.form.email'))}<input name="email" type="email" class="${field}" placeholder="seu@email.com"/><p data-err="email" class="mt-1 hidden text-xs text-error-600"></p></div></div>` +
+        `<div>${lbl(t('contact.form.subject'))}<input name="subject" class="${field}" placeholder="${t('contact.form.subject')}"/><p data-err="subject" class="mt-1 hidden text-xs text-error-600"></p></div>` +
+        `<div>${lbl(t('contact.form.message'))}<textarea name="message" rows="5" class="${field} h-auto py-2.5 resize-none" placeholder="${t('contact.form.message')}"></textarea><p data-err="message" class="mt-1 hidden text-xs text-error-600"></p></div>` +
+        `<button type="submit" class="flex h-11 w-full items-center justify-center rounded-lg bg-brand-500 text-sm font-medium text-white transition hover:bg-brand-600 focus-ring">${t('contact.form.send')}</button>` +
+        `</form></div></div></div>`;
+
+      const form = document.querySelector('[data-contact-form]');
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        form.querySelectorAll('[data-err]').forEach((p) => p.classList.add('hidden'));
+        let ok = true;
+        const setErr = (name, msg) => { const p = form.querySelector('[data-err="' + name + '"]'); p.textContent = msg; p.classList.remove('hidden'); ok = false; };
+        if (!form.name.value.trim()) setErr('name', t('contact.form.errors.name'));
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.email.value)) setErr('email', t('contact.form.errors.email'));
+        if (!form.subject.value.trim()) setErr('subject', t('contact.form.errors.subject'));
+        if (form.message.value.trim().length < 10) setErr('message', t('contact.form.errors.message'));
+        if (!ok) return;
+        UI.notify(t('contact.form.success'), 'success');
+        form.reset();
+      });
+    };
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

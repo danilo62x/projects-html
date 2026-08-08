@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Equipe — Projetos</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/pm.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app" data-guard="true">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    const ROLE_COLOR = { admin: 'brand', manager: 'success', member: 'gray', viewer: 'warning' };
+    const field = 'h-11 w-full rounded-lg border border-themed bg-transparent px-3 text-sm text-body outline-none focus:border-brand-300 focus-ring';
+    const TABLE_ID = 'team-table';
+
+    function inviteModalBody() {
+      const t = UI.t, st = PM.get();
+      const lbl = (txt) => `<label class="mb-1.5 block text-sm font-medium text-heading">${txt}</label>`;
+      const roles = ['admin', 'manager', 'member', 'viewer'].map((r) => `<option value="${r}" ${r === 'member' ? 'selected' : ''}>${t('roles.' + r)}</option>`).join('');
+      const projects = st.projects.map((p) => `<option value="${p.id}">${p.name}</option>`).join('');
+      return (
+        `<form data-invite-form class="space-y-4">` +
+        `<div>${lbl(t('team.fields.name'))}<input name="name" class="${field}" placeholder="Maria Silva"/><p data-err="name" class="mt-1 hidden text-xs text-error-600"></p></div>` +
+        `<div>${lbl(t('team.fields.email'))}<input name="email" type="email" class="${field}" placeholder="maria@empresa.com"/><p data-err="email" class="mt-1 hidden text-xs text-error-600"></p></div>` +
+        `<div class="grid grid-cols-2 gap-4"><div>${lbl(t('team.fields.role'))}<select name="role" class="${field}">${roles}</select></div><div>${lbl(t('team.fields.project'))}<select name="project" class="${field}">${projects}</select></div></div>` +
+        `<div class="flex justify-end gap-2 pt-2"><button type="button" data-modal-close class="rounded-lg border border-themed px-4 py-2 text-sm font-medium text-body hover:bg-gray-50 dark:hover:bg-gray-800">${t('common.cancel')}</button><button type="submit" class="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600">${t('team.sendInvite')}</button></div>` +
+        `</form>`
+      );
+    }
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon, st = PM.get();
+      const action = `<button type="button" data-action="invite" class="flex h-10 items-center gap-2 rounded-lg bg-brand-500 px-4 text-sm font-medium text-white transition hover:bg-brand-600">${icon('plus', { size: 16 })} ${t('team.invite')}</button>`;
+
+      const columns = [
+        { key: 'name', header: t('team.columns.name'), render: (m) => `<div class="flex items-center gap-3">${UI.avatar({ src: m.avatar, name: m.name, size: 'sm' })}<div><p class="font-medium text-heading">${m.name}</p><p class="text-xs text-muted">${m.email}</p></div></div>` },
+        { key: 'role', header: t('team.columns.role'), render: (m) => UI.badge(t('roles.' + m.role), ROLE_COLOR[m.role]) },
+        { key: 'projectsCount', header: t('team.columns.projects'), sortable: false, render: (m) => `<span class="text-muted">${t('team.projectsCount', { count: m.projects.length })}</span>` },
+        { header: '', sortable: false, render: () => `<button type="button" class="text-gray-400 hover:text-brand-500">${icon('dots-vertical', { size: 18 })}</button>` },
+      ];
+
+      document.getElementById('page').innerHTML =
+        UI.pageHeader({ title: t('team.title'), subtitle: t('team.subtitle'), action: action }) +
+        UI.dataTable({ id: TABLE_ID, columns: columns, rows: st.members, pageSize: 8, searchKeys: ['name', 'email'] }) +
+        UI.modal('invite-modal', { title: t('team.inviteTitle'), body: inviteModalBody(), size: 'md' });
+
+      UI.renderTable(TABLE_ID);
+
+      const form = document.querySelector('[data-invite-form]');
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        form.querySelectorAll('[data-err]').forEach((p) => p.classList.add('hidden'));
+        let ok = true;
+        const setErr = (n, msg) => { const p = form.querySelector('[data-err="' + n + '"]'); p.textContent = msg; p.classList.remove('hidden'); ok = false; };
+        if (!form.name.value.trim()) setErr('name', t('team.errors.name'));
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.email.value)) setErr('email', t('team.errors.email'));
+        if (!ok) return;
+        PM.addMember({
+          name: form.name.value.trim(),
+          email: form.email.value.trim(),
+          role: form.role.value,
+          projects: form.project.value ? [Number(form.project.value)] : [],
+        });
+        UI.notify(t('team.invited'), 'success');
+        UI.closeModal('invite-modal');
+        window.renderPage();
+      });
+    };
+
+    document.addEventListener('click', function (e) {
+      if (e.target.closest('[data-action="invite"]')) UI.openModal('invite-modal');
+    });
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

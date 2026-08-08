@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Quadro — Projetos</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/pm.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app" data-guard="true">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    const projectId = Number(new URLSearchParams(window.location.search).get('id'));
+    let assigneeFilter = null;
+    let labelFilter = null;
+
+    function filterBar(projMembers) {
+      const t = UI.t, icon = UI.icon;
+      const members = projMembers.map((m) => `<option value="${m.id}" ${assigneeFilter === m.id ? 'selected' : ''}>${m.name}</option>`).join('');
+      const labels = Data.LABELS.map((l) => `<option value="${l.id}" ${labelFilter === l.id ? 'selected' : ''}>${t('labels.' + l.nameKey)}</option>`).join('');
+      const hasFilter = assigneeFilter != null || labelFilter != null;
+      const sel = 'focus-ring h-9 rounded-lg border border-themed bg-transparent px-3 text-sm text-body';
+      return (
+        `<div class="flex flex-wrap items-center gap-2"><span class="flex items-center gap-1.5 text-sm text-muted">${icon('filter', { size: 15 })} ${t('board.filter')}</span>` +
+        `<select data-filter-assignee class="${sel}"><option value="">${t('board.allAssignees')}</option>${members}</select>` +
+        `<select data-filter-label class="${sel}"><option value="">${t('board.allLabels')}</option>${labels}</select>` +
+        (hasFilter ? `<button type="button" data-clear-filters class="inline-flex h-9 items-center gap-1 rounded-lg px-2 text-sm font-medium text-muted hover:text-error-500">${icon('x', { size: 14 })} ${t('board.clearFilters')}</button>` : '') +
+        `</div>`
+      );
+    }
+
+    window.renderPage = function () {
+      const t = UI.t, st = PM.get();
+      const project = st.projects.find((p) => p.id === projectId);
+
+      if (!project) {
+        document.getElementById('page').innerHTML = UI.emptyState({
+          icon: 'folder',
+          title: t('board.notFound'),
+          action: `<a href="app-projetos.html" class="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600">${t('board.backToProjects')}</a>`,
+        });
+        return;
+      }
+
+      const projMembers = Query.membersByIds(st.members, project.memberIds);
+      const progress = Query.projectProgress(st.cards, project);
+      const action =
+        `<div class="hidden items-center gap-3 sm:flex"><div class="w-32">${UI.progressBar(progress, { size: 'sm', color: project.color, showLabel: true })}</div>${UI.avatarGroup(projMembers, { size: 'sm', max: 4 })}</div>`;
+
+      document.getElementById('page').innerHTML =
+        `<div class="flex h-[calc(100vh-9rem)] flex-col">` +
+        UI.pageHeader({
+          title: project.name,
+          crumbs: [{ label: t('appNav.projects'), href: 'app-projetos.html' }, { label: project.name }],
+          action: action,
+        }) +
+        `<div class="mb-4">${filterBar(projMembers)}</div>` +
+        UI.kanbanBoard(project.boardId, { assigneeId: assigneeFilter, labelId: labelFilter }) +
+        `</div>`;
+
+      // Filters
+      const aSel = document.querySelector('[data-filter-assignee]');
+      const lSel = document.querySelector('[data-filter-label]');
+      aSel.addEventListener('change', () => { assigneeFilter = aSel.value ? Number(aSel.value) : null; window.renderPage(); });
+      lSel.addEventListener('change', () => { labelFilter = lSel.value || null; window.renderPage(); });
+      const clear = document.querySelector('[data-clear-filters]');
+      if (clear) clear.addEventListener('click', () => { assigneeFilter = null; labelFilter = null; window.renderPage(); });
+    };
+
+    // Card click -> task detail; inline add-card per column.
+    document.addEventListener('click', function (e) {
+      const card = e.target.closest('[data-card-id]');
+      if (card && card.closest('[data-board]') && !e.target.closest('[data-add-form]')) {
+        window.location.href = 'app-tarefa.html?id=' + card.getAttribute('data-card-id');
+        return;
+      }
+      const addBtn = e.target.closest('[data-add-card]');
+      if (addBtn) {
+        e.preventDefault();
+        openAddForm(addBtn.getAttribute('data-add-card'));
+      }
+    });
+
+    function openAddForm(listId) {
+      const t = UI.t;
+      const col = document.querySelector('[data-list="' + listId + '"]');
+      if (!col || col.querySelector('[data-add-form]')) return;
+      const body = col.querySelector('[data-list-body]');
+      const wrap = document.createElement('div');
+      wrap.setAttribute('data-add-form', '');
+      wrap.className = 'surface-card rounded-xl border p-2';
+      wrap.innerHTML =
+        `<textarea data-add-input rows="2" placeholder="${t('board.cardTitlePlaceholder')}" class="focus-ring w-full resize-none rounded-lg border border-themed bg-transparent p-2 text-sm text-body placeholder:text-muted"></textarea>` +
+        `<div class="mt-2 flex gap-2"><button type="button" data-add-submit class="rounded-lg bg-brand-500 px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-600">${t('board.addCard')}</button><button type="button" data-add-cancel class="rounded-lg px-3 py-1.5 text-xs font-medium text-muted hover:text-body">${t('common.cancel')}</button></div>`;
+      body.appendChild(wrap);
+      const input = wrap.querySelector('[data-add-input]');
+      input.focus();
+      const project = PM.get().projects.find((p) => p.id === projectId);
+      const submit = () => {
+        const title = input.value.trim();
+        if (title && project) { PM.addCard(project.boardId, listId, { title }); UI.notify(t('board.cardAdded'), 'success'); window.renderPage(); }
+        else wrap.remove();
+      };
+      wrap.querySelector('[data-add-submit]').addEventListener('click', submit);
+      wrap.querySelector('[data-add-cancel]').addEventListener('click', () => wrap.remove());
+      input.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); submit(); }
+        if (ev.key === 'Escape') wrap.remove();
+      });
+    }
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

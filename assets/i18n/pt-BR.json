@@ -1,0 +1,396 @@
+{
+  "brand": "Kanbana",
+  "common": {
+    "search": "Buscar",
+    "noResults": "Nenhum resultado encontrado",
+    "previous": "Anterior",
+    "next": "Próximo",
+    "save": "Salvar",
+    "cancel": "Cancelar",
+    "delete": "Excluir",
+    "edit": "Editar",
+    "close": "Fechar",
+    "confirm": "Confirmar",
+    "add": "Adicionar",
+    "loading": "Carregando...",
+    "theme": "Tema",
+    "language": "Idioma",
+    "back": "Voltar",
+    "viewAll": "Ver tudo"
+  },
+  "nav": {
+    "features": "Recursos",
+    "how": "Como funciona",
+    "faq": "Perguntas",
+    "contact": "Contato",
+    "login": "Entrar",
+    "getStarted": "Começar grátis",
+    "dashboard": "Painel"
+  },
+  "landing": {
+    "hero": {
+      "badge": "Novo: timeline e automações de fluxo",
+      "title": "Organize projetos e tarefas com quadros que sua equipe adora",
+      "subtitle": "Quadros Kanban, tarefas, calendário e timeline em um só lugar. Visibilidade total do trabalho para entregar mais rápido.",
+      "ctaPrimary": "Entrar no painel",
+      "ctaSecondary": "Falar com a equipe",
+      "noCard": "Sem cartão de crédito • Configuração em minutos"
+    },
+    "stats": {
+      "delivery": "Mais velocidade de entrega",
+      "focus": "Mais foco da equipe",
+      "teams": "Times usando",
+      "uptime": "Disponibilidade"
+    },
+    "features": {
+      "title": "Tudo que seu time precisa para entregar",
+      "subtitle": "Do planejamento à entrega, em um fluxo só.",
+      "items": {
+        "kanban": { "title": "Quadros Kanban", "desc": "Arraste e solte cards entre colunas e reordene em segundos." },
+        "tasks": { "title": "Tarefas detalhadas", "desc": "Checklists, etiquetas, responsáveis, prazos e prioridades." },
+        "calendar": { "title": "Calendário", "desc": "Veja as tarefas por data em uma visão mensal clara." },
+        "timeline": { "title": "Timeline", "desc": "Gantt simples com o avanço de cada projeto no tempo." },
+        "team": { "title": "Equipe", "desc": "Convide membros, defina papéis e acompanhe a carga de trabalho." },
+        "reports": { "title": "Métricas", "desc": "Tarefas por status, atividade da semana e burndown." }
+      }
+    },
+    "how": {
+      "title": "Comece em três passos",
+      "subtitle": "Do cadastro ao primeiro quadro em minutos.",
+      "steps": {
+        "s1": { "title": "Crie um projeto", "desc": "Dê um nome, escolha uma cor e convide a equipe." },
+        "s2": { "title": "Monte seu quadro", "desc": "Adicione tarefas e arraste pelas colunas do fluxo." },
+        "s3": { "title": "Acompanhe e entregue", "desc": "Use dashboard, calendário e timeline para manter o ritmo." }
+      }
+    },
+    "faqTitle": "Perguntas frequentes",
+    "faq": {
+      "q1": "Preciso de cartão para testar?",
+      "a1": "Não. Você pode explorar todo o produto com a conta demo, sem cartão.",
+      "q2": "Posso arrastar e reordenar tarefas?",
+      "a2": "Sim. Mova cards entre colunas e reordene dentro da mesma coluna com arrastar e soltar.",
+      "q3": "Dá para ver o calendário e a timeline?",
+      "a3": "Sim. Há uma visão mensal de calendário e uma timeline em formato gantt simples."
+    },
+    "cta": {
+      "title": "Pronto para organizar o trabalho?",
+      "subtitle": "Junte-se a milhares de times que entregam mais com quadros e tarefas.",
+      "button": "Criar conta grátis"
+    },
+    "footer": {
+      "tagline": "A plataforma all-in-one de projetos e tarefas para times que querem entregar rápido.",
+      "rights": "Todos os direitos reservados.",
+      "privacy": "Privacidade",
+      "docs": "Documentação",
+      "help": "Ajuda"
+    }
+  },
+  "contact": {
+    "title": "Fale com a gente",
+    "subtitle": "Tem dúvidas? Nossa equipe responde em até 24h.",
+    "form": {
+      "name": "Nome",
+      "email": "E-mail",
+      "subject": "Assunto",
+      "message": "Mensagem",
+      "send": "Enviar mensagem",
+      "sending": "Enviando...",
+      "success": "Mensagem enviada! Retornaremos em breve.",
+      "errors": {
+        "name": "Informe seu nome",
+        "email": "E-mail inválido",
+        "subject": "Informe um assunto",
+        "message": "Mensagem muito curta"
+      }
+    },
+    "info": {
+      "email": "E-mail",
+      "phone": "Telefone",
+      "address": "Endereço",
+      "addressValue": "Av. Paulista, 1000 — São Paulo, SP"
+    }
+  },
+  "auth": {
+    "loginTitle": "Bem-vindo de volta",
+    "loginSubtitle": "Entre para acessar seus projetos.",
+    "registerTitle": "Crie sua conta",
+    "registerSubtitle": "Comece a organizar seus projetos em segundos.",
+    "forgotTitle": "Recuperar senha",
+    "forgotSubtitle": "Enviaremos um link de redefinição para seu e-mail.",
+    "name": "Nome completo",
+    "email": "E-mail",
+    "password": "Senha",
+    "remember": "Lembrar de mim",
+    "forgot": "Esqueceu a senha?",
+    "loginCta": "Entrar",
+    "registerCta": "Criar conta",
+    "forgotCta": "Enviar link",
+    "loggingIn": "Entrando...",
+    "registering": "Criando...",
+    "sending": "Enviando...",
+    "loginSuccess": "Login realizado com sucesso!",
+    "registerSuccess": "Conta criada! Bem-vindo à Kanbana.",
+    "forgotSuccess": "Link enviado! Verifique seu e-mail.",
+    "loginError": "Credenciais inválidas. Tente novamente.",
+    "noAccount": "Não tem conta?",
+    "hasAccount": "Já tem conta?",
+    "backToLogin": "Voltar para o login",
+    "demoTitle": "Conta demo",
+    "demoHint": "Qualquer e-mail/senha funciona.",
+    "agree": "Concordo com os Termos e a Política de Privacidade",
+    "errors": {
+      "agree": "Você precisa aceitar os termos"
+    }
+  },
+  "appNav": {
+    "main": "Principal",
+    "planning": "Planejamento",
+    "workspace": "Workspace",
+    "dashboard": "Painel",
+    "projects": "Projetos",
+    "myTasks": "Minhas tarefas",
+    "calendar": "Calendário",
+    "timeline": "Timeline",
+    "team": "Equipe",
+    "settings": "Configurações",
+    "logout": "Sair",
+    "searchPlaceholder": "Buscar tarefas, projetos...",
+    "collapse": "Recolher",
+    "notifications": "Notificações",
+    "proTitle": "Projetos",
+    "proDesc": "Veja todos os quadros",
+    "viewProjects": "Ver projetos"
+  },
+  "notifications": {
+    "assigned": "Você foi atribuído a: {{name}}",
+    "comment": "Novo comentário em: {{name}}",
+    "due": "Tarefa vencendo: {{name}}"
+  },
+  "lists": {
+    "backlog": "Backlog",
+    "todo": "A fazer",
+    "doing": "Em andamento",
+    "review": "Revisão",
+    "done": "Concluído"
+  },
+  "priorities": {
+    "low": "Baixa",
+    "medium": "Média",
+    "high": "Alta",
+    "urgent": "Urgente"
+  },
+  "labels": {
+    "bug": "Bug",
+    "feature": "Funcionalidade",
+    "design": "Design",
+    "docs": "Documentação",
+    "research": "Pesquisa",
+    "improvement": "Melhoria"
+  },
+  "roles": {
+    "admin": "Administrador",
+    "manager": "Gerente",
+    "member": "Membro",
+    "viewer": "Visualizador"
+  },
+  "activity": {
+    "created": "{{name}} criou {{card}}",
+    "moved": "{{name}} moveu {{card}} para {{list}}",
+    "commented": "{{name}} comentou em {{card}}",
+    "completed": "{{name}} concluiu {{card}}",
+    "assigned": "{{name}} foi atribuído a {{card}}",
+    "due": "{{card}} está próximo do prazo"
+  },
+  "dashboard": {
+    "title": "Painel",
+    "welcome": "Bem-vindo de volta, {{name}}",
+    "kpis": {
+      "openTasks": "Tarefas abertas",
+      "completed": "Concluídas na semana",
+      "overdue": "Atrasadas",
+      "projects": "Projetos ativos"
+    },
+    "statusTitle": "Tarefas por status",
+    "weekTitle": "Atividade da semana",
+    "weekLegend": { "created": "Criadas", "completed": "Concluídas" },
+    "burndownTitle": "Burndown do sprint",
+    "burndownLegend": { "ideal": "Ideal", "actual": "Real" },
+    "myToday": "Minhas tarefas de hoje",
+    "noTasks": "Nenhuma tarefa para hoje 🎉",
+    "featuredProjects": "Projetos em destaque",
+    "recentActivity": "Atividade recente"
+  },
+  "projects": {
+    "title": "Projetos",
+    "subtitle": "Todos os seus projetos e quadros.",
+    "new": "Novo projeto",
+    "newTitle": "Novo projeto",
+    "create": "Criar projeto",
+    "created": "Projeto criado com sucesso",
+    "progress": "Progresso",
+    "tasksCount": "{{count}} tarefas",
+    "namePlaceholder": "Ex.: Plataforma Web",
+    "descPlaceholder": "Descreva o objetivo do projeto...",
+    "fields": {
+      "name": "Nome do projeto",
+      "key": "Sigla",
+      "description": "Descrição"
+    },
+    "statuses": {
+      "active": "Ativo",
+      "planning": "Planejamento",
+      "paused": "Pausado",
+      "completed": "Concluído"
+    },
+    "errors": {
+      "name": "Informe o nome do projeto",
+      "key": "Sigla de até 5 caracteres"
+    }
+  },
+  "board": {
+    "title": "Quadro",
+    "notFound": "Projeto não encontrado",
+    "backToProjects": "Voltar para projetos",
+    "filter": "Filtrar:",
+    "allAssignees": "Todos os responsáveis",
+    "allLabels": "Todas as etiquetas",
+    "clearFilters": "Limpar",
+    "addCard": "Adicionar card",
+    "addColumn": "Adicionar coluna",
+    "fixedListsHint": "As colunas são fixas neste template.",
+    "cardTitlePlaceholder": "Título do card...",
+    "cardAdded": "Card adicionado",
+    "dropHere": "Solte aqui",
+    "dragHint": "Arraste o card para mover ou reordenar",
+    "moved": "Card movido para {{list}}"
+  },
+  "task": {
+    "title": "Tarefa",
+    "notFound": "Tarefa não encontrada",
+    "openBoard": "Abrir quadro",
+    "description": "Descrição",
+    "descriptionPlaceholder": "Adicione mais detalhes sobre esta tarefa...",
+    "checklist": "Checklist",
+    "checklistDone": "concluídos",
+    "checklistPlaceholder": "Novo item...",
+    "attachments": "Anexos",
+    "comments": "Comentários",
+    "noComments": "Nenhum comentário ainda. Seja o primeiro.",
+    "commentPlaceholder": "Escreva um comentário...",
+    "send": "Enviar",
+    "status": "Status",
+    "priority": "Prioridade",
+    "dueDate": "Prazo",
+    "assignees": "Responsáveis",
+    "toggleAssignee": "Adicionar/remover responsável",
+    "labels": "Etiquetas",
+    "inList": "Nesta coluna: {{list}}",
+    "delete": "Excluir tarefa"
+  },
+  "myTasks": {
+    "title": "Minhas tarefas",
+    "subtitle": "Tudo que está atribuído a você.",
+    "empty": "Nenhuma tarefa atribuída",
+    "emptyDesc": "Tarefas atribuídas a você aparecerão aqui.",
+    "groupBy": {
+      "status": "Por status",
+      "due": "Por prazo"
+    },
+    "due": {
+      "overdue": "Atrasadas",
+      "soon": "Próximos 7 dias",
+      "later": "Mais tarde",
+      "done": "Concluídas"
+    }
+  },
+  "calendar": {
+    "title": "Calendário",
+    "subtitle": "Tarefas por data de entrega.",
+    "today": "Hoje"
+  },
+  "timeline": {
+    "title": "Timeline",
+    "subtitle": "Cronograma dos projetos ao longo do tempo."
+  },
+  "team": {
+    "title": "Equipe",
+    "subtitle": "Gerencie membros e papéis.",
+    "invite": "Convidar membro",
+    "inviteTitle": "Convidar membro",
+    "invited": "Convite enviado",
+    "sendInvite": "Enviar convite",
+    "projectsCount": "{{count}} projetos",
+    "columns": {
+      "name": "Membro",
+      "role": "Papel",
+      "projects": "Projetos"
+    },
+    "fields": {
+      "name": "Nome",
+      "email": "E-mail",
+      "role": "Papel",
+      "project": "Projeto"
+    },
+    "errors": {
+      "name": "Informe o nome",
+      "email": "E-mail inválido"
+    }
+  },
+  "settings": {
+    "title": "Configurações",
+    "subtitle": "Gerencie sua conta, notificações e etiquetas.",
+    "tabs": {
+      "profile": "Perfil",
+      "account": "Conta",
+      "notifications": "Notificações",
+      "labels": "Etiquetas"
+    },
+    "profile": {
+      "name": "Nome",
+      "email": "E-mail",
+      "role": "Cargo",
+      "company": "Empresa",
+      "changePhoto": "Alterar foto",
+      "save": "Salvar alterações",
+      "saved": "Perfil atualizado"
+    },
+    "account": {
+      "current": "Senha atual",
+      "new": "Nova senha",
+      "confirm": "Confirmar nova senha",
+      "update": "Atualizar senha",
+      "updated": "Senha atualizada",
+      "dangerTitle": "Zona de perigo",
+      "dangerDesc": "Excluir sua conta é permanente e não pode ser desfeito.",
+      "deleteAccount": "Excluir conta"
+    },
+    "notifications": {
+      "email": "Notificações por e-mail",
+      "emailDesc": "Receba resumos e alertas no seu e-mail.",
+      "push": "Notificações push",
+      "pushDesc": "Alertas em tempo real no navegador.",
+      "mentions": "Menções e comentários",
+      "mentionsDesc": "Avisos quando mencionarem você ou comentarem em suas tarefas.",
+      "dueSoon": "Prazos próximos",
+      "dueSoonDesc": "Lembretes de tarefas com prazo a vencer.",
+      "saved": "Preferências salvas"
+    },
+    "labels": {
+      "desc": "Etiquetas usadas para classificar os cards.",
+      "add": "Nova etiqueta"
+    }
+  },
+  "notFound": {
+    "title": "Página não encontrada",
+    "desc": "A página que você procura não existe ou foi movida.",
+    "home": "Voltar ao início",
+    "dashboard": "Ir ao painel"
+  },
+  "cookie": {
+    "title": "Usamos cookies",
+    "desc": "Utilizamos cookies para melhorar sua experiência e analisar o tráfego.",
+    "policy": "Política de Privacidade",
+    "accept": "Aceitar",
+    "decline": "Recusar"
+  }
+}

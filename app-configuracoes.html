@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Configurações — Projetos</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/pm.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app" data-guard="true">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    let activeTab = 0;
+    const notif = { email: true, push: false, mentions: true, dueSoon: true };
+    const field = 'h-11 w-full rounded-lg border border-themed bg-transparent px-3 text-sm text-body outline-none focus:border-brand-300 focus-ring';
+
+    function profileTab() {
+      const t = UI.t, user = Auth.getUser() || {};
+      const lbl = (txt) => `<label class="mb-1.5 block text-sm font-medium text-heading">${txt}</label>`;
+      return (
+        `<form data-profile-form class="max-w-xl space-y-4">` +
+        `<div class="flex items-center gap-4">${UI.avatar(user.name || '?', 'lg')}<button type="button" class="rounded-lg border border-themed px-4 py-2 text-sm font-medium text-body hover:bg-gray-50 dark:hover:bg-gray-800">${t('settings.profile.changePhoto')}</button></div>` +
+        `<div class="grid gap-4 sm:grid-cols-2"><div>${lbl(t('settings.profile.name'))}<input name="name" value="${user.name || ''}" class="${field}"/></div><div>${lbl(t('settings.profile.email'))}<input name="email" type="email" value="${user.email || ''}" class="${field}"/></div></div>` +
+        `<div class="grid gap-4 sm:grid-cols-2"><div>${lbl(t('settings.profile.role'))}<input name="role" value="${user.role || ''}" class="${field}"/></div><div>${lbl(t('settings.profile.company'))}<input name="company" value="${user.company || ''}" class="${field}"/></div></div>` +
+        `<button type="submit" class="rounded-lg bg-brand-500 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-600">${t('settings.profile.save')}</button>` +
+        `</form>`
+      );
+    }
+
+    function accountTab() {
+      const t = UI.t;
+      const lbl = (txt) => `<label class="mb-1.5 block text-sm font-medium text-heading">${txt}</label>`;
+      return (
+        `<form data-account-form class="max-w-xl space-y-4">` +
+        `<div>${lbl(t('settings.account.current'))}<input type="password" class="${field}"/></div>` +
+        `<div class="grid gap-4 sm:grid-cols-2"><div>${lbl(t('settings.account.new'))}<input type="password" class="${field}"/></div><div>${lbl(t('settings.account.confirm'))}<input type="password" class="${field}"/></div></div>` +
+        `<button type="submit" class="rounded-lg bg-brand-500 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-600">${t('settings.account.update')}</button>` +
+        `<div class="mt-6 rounded-xl border border-error-200 p-5 dark:border-error-500/30"><h4 class="text-sm font-semibold text-error-600">${t('settings.account.dangerTitle')}</h4><p class="mt-1 text-sm text-muted">${t('settings.account.dangerDesc')}</p><button type="button" class="mt-3 rounded-lg border border-error-300 px-4 py-2 text-sm font-medium text-error-600 hover:bg-error-50 dark:hover:bg-error-500/10">${t('settings.account.deleteAccount')}</button></div>` +
+        `</form>`
+      );
+    }
+
+    function notifRow(k) {
+      const t = UI.t;
+      return `<div class="flex items-center justify-between border-b border-themed py-4 last:border-0"><div><p class="text-sm font-medium text-heading">${t('settings.notifications.' + k)}</p><p class="text-xs text-muted">${t('settings.notifications.' + k + 'Desc')}</p></div>${UI.switchToggle(notif[k], 'data-notif="' + k + '"')}</div>`;
+    }
+    function notificationsTab() {
+      const t = UI.t;
+      return (
+        `<div class="max-w-xl" data-notif-panel>${notifRow('email')}${notifRow('push')}${notifRow('mentions')}${notifRow('dueSoon')}` +
+        `<button type="button" data-save-notif class="mt-5 rounded-lg bg-brand-500 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-600">${t('common.save')}</button></div>`
+      );
+    }
+
+    function labelsTab() {
+      const t = UI.t, icon = UI.icon;
+      const items = Data.LABELS.map((l) =>
+        `<li class="flex items-center gap-3 rounded-xl border border-themed p-3"><span class="h-4 w-4 rounded" style="background-color:${l.color}"></span><span class="flex-1 text-sm font-medium text-heading">${t('labels.' + l.nameKey)}</span><button type="button" class="text-gray-400 hover:text-brand-500">${icon('edit', { size: 15 })}</button></li>`
+      ).join('');
+      return (
+        `<div class="max-w-xl"><p class="mb-4 text-sm text-muted">${t('settings.labels.desc')}</p><ul class="space-y-2">${items}</ul>` +
+        `<button type="button" class="mt-4 flex items-center gap-2 rounded-lg border border-themed px-4 py-2 text-sm font-medium text-body hover:bg-gray-50 dark:hover:bg-gray-800">${icon('plus', { size: 15 })} ${t('settings.labels.add')}</button></div>`
+      );
+    }
+
+    function tabItems() {
+      const t = UI.t;
+      return [
+        { label: t('settings.tabs.profile'), icon: 'user', content: profileTab() },
+        { label: t('settings.tabs.account'), icon: 'lock', content: accountTab() },
+        { label: t('settings.tabs.notifications'), icon: 'bell', content: notificationsTab() },
+        { label: t('settings.tabs.labels'), icon: 'tag', content: labelsTab() },
+      ];
+    }
+
+    function wirePanel() {
+      const t = UI.t;
+      const pf = document.querySelector('[data-profile-form]');
+      if (pf) pf.addEventListener('submit', (e) => {
+        e.preventDefault();
+        Auth.updateProfile({ name: pf.name.value, email: pf.email.value, role: pf.role.value, company: pf.company.value });
+        UI.notify(t('settings.profile.saved'), 'success');
+      });
+      const af = document.querySelector('[data-account-form]');
+      if (af) af.addEventListener('submit', (e) => { e.preventDefault(); UI.notify(t('settings.account.updated'), 'success'); af.reset(); });
+      document.querySelectorAll('[data-notif]').forEach((b) => b.addEventListener('click', () => {
+        const k = b.getAttribute('data-notif');
+        notif[k] = !notif[k];
+        const panel = document.querySelector('[data-tab-panel]');
+        if (panel) { panel.innerHTML = notificationsTab(); wirePanel(); }
+      }));
+      const save = document.querySelector('[data-save-notif]');
+      if (save) save.addEventListener('click', () => UI.notify(t('settings.notifications.saved'), 'success'));
+    }
+
+    // Called by layout.js event delegation on [data-tab] clicks.
+    window.onTabChange = function (index, wrap) {
+      activeTab = index;
+      const items = tabItems();
+      wrap.querySelectorAll('[data-tab]').forEach((b, i) => {
+        const on = i === index;
+        b.className = `-mb-px inline-flex items-center gap-2 whitespace-nowrap border-b-2 px-4 py-2.5 text-sm font-medium transition ${on ? 'border-brand-500 text-brand-600 dark:text-brand-400' : 'border-transparent text-muted hover:border-gray-300 hover:text-body dark:hover:border-gray-700'}`;
+      });
+      const panel = wrap.querySelector('[data-tab-panel]');
+      panel.innerHTML = items[index].content;
+      wirePanel();
+    };
+
+    window.renderPage = function () {
+      const t = UI.t;
+      document.getElementById('page').innerHTML =
+        UI.pageHeader({ title: t('settings.title'), subtitle: t('settings.subtitle') }) +
+        `<div class="surface-card rounded-2xl border p-6">${UI.tabs(tabItems(), activeTab)}</div>`;
+      wirePanel();
+    };
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>
