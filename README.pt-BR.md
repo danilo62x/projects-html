@@ -6,8 +6,6 @@
 
 O template de gestão de projetos em HTML puro, sem framework e sem etapa de build para rodar. Quinze páginas cobrem o site do produto e uma área autenticada com quadro Kanban, detalhe de tarefa, fila pessoal, calendário, timeline e diretório do time. O comportamento são módulos JavaScript sem framework em `assets/js/`, o estado fica no `localStorage` e a estilização é um build do Tailwind CSS v4 já versionado, então basta servir a pasta.
 
-Demonstração ao vivo: https://template.dev.br/preview/projects-html/
-
 ## Páginas incluídas
 
 15 arquivos HTML na raiz do repositório:
@@ -99,15 +97,14 @@ Três idiomas ficam em `assets/i18n/`. O `assets/js/i18n.js` busca o dicionário
 
 ## O mesmo sistema em outras stacks
 
-O mesmo sistema de gestão de projetos existe em cinco stacks, todas com as mesmas telas e a mesma identidade visual. A versão em React também é gratuita:
+Este template também existe em outras 4 tecnologias, com as mesmas telas e a mesma identidade visual. Todas são gratuitas:
 
 - React 19: https://github.com/danilo62x/projects-react
+- Vue 3: https://github.com/danilo62x/projects-vue3
+- Angular 19: https://github.com/danilo62x/projects-angular
+- Laravel 11: https://github.com/danilo62x/projects-laravel
 
-As versões Vue 3, Angular e Laravel são pagas, em https://template.dev.br
-
-## Apoie o projeto
-
-Este template é gratuito e licenciado sob MIT. Se ele te poupar tempo, você pode apoiar o trabalho com uma doação em https://template.dev.br/doar?template=projects-html
+Mais templates gratuitos (painéis admin, sistemas por segmento e apps Flutter): https://github.com/danilo62x?tab=repositories
 
 ## Licença
 

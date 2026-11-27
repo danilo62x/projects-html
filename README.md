@@ -6,8 +6,6 @@
 
 The project management template as plain HTML, with no framework and no build step required to run it. Fifteen pages cover a product site and an authenticated area with a Kanban board, task detail, personal queue, calendar, timeline and team directory. Behaviour is vanilla JavaScript modules in `assets/js/`, state is kept in `localStorage`, and the styling is a Tailwind CSS v4 build that is already committed, so serving the folder is enough.
 
-Live preview: https://template.dev.br/preview/projects-html/
-
 ## Pages included
 
 15 HTML files at the repository root:
@@ -99,15 +97,14 @@ Three locales live in `assets/i18n/`. `assets/js/i18n.js` fetches the JSON dicti
 
 ## The same system in other stacks
 
-The same project management system exists in five stacks, all sharing the screens and the visual identity. The React build is also free:
+This template also exists in 4 other stacks, with the same screens and visual identity. All of them are free:
 
 - React 19: https://github.com/danilo62x/projects-react
+- Vue 3: https://github.com/danilo62x/projects-vue3
+- Angular 19: https://github.com/danilo62x/projects-angular
+- Laravel 11: https://github.com/danilo62x/projects-laravel
 
-The Vue 3, Angular and Laravel builds are paid, at https://template.dev.br
-
-## Support this project
-
-This template is free and MIT licensed. If it saves you time, you can support the work with a donation at https://template.dev.br/doar?template=projects-html
+More free templates (admin dashboards, vertical systems and Flutter apps): https://github.com/danilo62x?tab=repositories
 
 ## License
 
